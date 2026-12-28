@@ -1,0 +1,890 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>لياسمين — زجاجات هدوء</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #fcfcfa;
+      --surface: #ffffff;
+      --jasmine-soft: #f3f6f2;
+      --jasmine-border: #dce5d9;
+      --jasmine-accent: #5e7d62;
+      --jasmine-deep: #38513c;
+      --ink: #243026;
+      --muted: #657267;
+      --glass: rgba(255, 255, 255, 0.88);
+      --shadow: 0 14px 40px rgba(36, 48, 38, 0.06);
+      --radius: 24px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: 'Cairo', sans-serif;
+      overflow-x: hidden;
+    }
+
+    .jasmine-bg {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(circle at 12% 14%, rgba(220, 234, 218, 0.55), transparent 36%),
+        radial-gradient(circle at 88% 20%, rgba(235, 241, 233, 0.7), transparent 40%),
+        radial-gradient(circle at 50% 92%, rgba(212, 229, 212, 0.45), transparent 45%),
+        linear-gradient(180deg, #ffffff 0%, #f9fbf8 55%, #f3f7f2 100%);
+    }
+
+    .petals-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .petal {
+      position: absolute;
+      top: -40px;
+      opacity: 0.42;
+      animation: fall linear infinite;
+      filter: drop-shadow(0 2px 6px rgba(94, 125, 98, 0.12));
+    }
+
+    @keyframes fall {
+      0% {
+        transform: translateY(-40px) translateX(0) rotate(0deg);
+        opacity: 0;
+      }
+      12% {
+        opacity: 0.45;
+      }
+      88% {
+        opacity: 0.38;
+      }
+      100% {
+        transform: translateY(108vh) translateX(48px) rotate(260deg);
+        opacity: 0;
+      }
+    }
+
+    .app {
+      position: relative;
+      z-index: 2;
+      max-width: 780px;
+      margin: 0 auto;
+      min-height: 100vh;
+      padding: 28px 18px 56px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .screen {
+      display: none;
+      animation: fadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeUp {
+      from {
+        opacity: 0;
+        transform: translateY(18px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .card {
+      background: var(--glass);
+      backdrop-filter: blur(12px);
+      border: 1px solid var(--jasmine-border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 34px 26px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--jasmine-soft);
+      color: var(--jasmine-deep);
+      border: 1px solid var(--jasmine-border);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 16px;
+    }
+
+    h1, h2, h3 {
+      margin: 0 0 12px;
+      color: var(--jasmine-deep);
+      font-weight: 700;
+    }
+
+    h1 {
+      font-size: clamp(1.65rem, 4vw, 2.25rem);
+      line-height: 1.35;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 1rem;
+      line-height: 1.8;
+      margin: 0 0 22px;
+    }
+
+    .hint-box {
+      background: #f6f9f5;
+      border-right: 3px solid var(--jasmine-accent);
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 20px;
+      color: var(--ink);
+      font-size: 0.95rem;
+      line-height: 1.7;
+    }
+
+    .hint-label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--jasmine-accent);
+      font-weight: 700;
+      margin-bottom: 4px;
+    }
+
+    .input-group {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    input[type="password"],
+    input[type="text"],
+    textarea {
+      width: 100%;
+      border: 1.5px solid var(--jasmine-border);
+      border-radius: 16px;
+      background: #ffffff;
+      color: var(--ink);
+      font-family: 'Cairo', sans-serif;
+      font-size: 1rem;
+      padding: 14px 16px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    input:focus,
+    textarea:focus {
+      border-color: var(--jasmine-accent);
+      box-shadow: 0 0 0 4px rgba(94, 125, 98, 0.12);
+    }
+
+    textarea {
+      min-height: 120px;
+      resize: vertical;
+      line-height: 1.8;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      border: none;
+      border-radius: 16px;
+      padding: 13px 22px;
+      font-family: 'Cairo', sans-serif;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.16s ease, background 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--jasmine-accent);
+      color: #ffffff;
+      box-shadow: 0 8px 20px rgba(94, 125, 98, 0.22);
+    }
+
+    .btn-primary:hover {
+      background: var(--jasmine-deep);
+    }
+
+    .btn-soft {
+      background: var(--jasmine-soft);
+      color: var(--jasmine-deep);
+      border: 1px solid var(--jasmine-border);
+    }
+
+    .btn-soft:hover {
+      background: #e7efe5;
+    }
+
+    .error-msg {
+      color: #9e3b3b;
+      font-size: 0.9rem;
+      margin-top: 8px;
+      min-height: 22px;
+    }
+
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 22px;
+    }
+
+    .progress-pill {
+      background: var(--surface);
+      border: 1px solid var(--jasmine-border);
+      color: var(--jasmine-deep);
+      padding: 8px 16px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 700;
+    }
+
+    .bottles-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+      gap: 14px;
+      margin-bottom: 24px;
+    }
+
+    .bottle-btn {
+      position: relative;
+      background: var(--surface);
+      border: 1.5px solid var(--jasmine-border);
+      border-radius: 20px;
+      padding: 18px 12px 16px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+      font-family: 'Cairo', sans-serif;
+    }
+
+    .bottle-btn:hover {
+      transform: translateY(-4px);
+      border-color: var(--jasmine-accent);
+      box-shadow: 0 12px 24px rgba(94, 125, 98, 0.12);
+    }
+
+    .bottle-btn.opened {
+      background: #f5f9f4;
+      border-color: #b8ccb4;
+    }
+
+    .bottle-btn.active {
+      border-color: var(--jasmine-deep);
+      box-shadow: 0 0 0 3px rgba(94, 125, 98, 0.18);
+    }
+
+    .bottle-num {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--jasmine-deep);
+    }
+
+    .bottle-status {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .bottle-btn.opened .bottle-status {
+      color: var(--jasmine-accent);
+      font-weight: 600;
+    }
+
+    .letter-panel {
+      background: var(--surface);
+      border: 1px solid var(--jasmine-border);
+      border-radius: 22px;
+      padding: 26px 22px;
+      margin-bottom: 20px;
+    }
+
+    .letter-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+      padding-bottom: 12px;
+      border-bottom: 1px dashed var(--jasmine-border);
+    }
+
+    .song-tag {
+      font-size: 0.9rem;
+      color: var(--jasmine-accent);
+      font-weight: 700;
+    }
+
+    .letter-text {
+      font-size: 1.08rem;
+      line-height: 2;
+      color: var(--ink);
+      margin: 0 0 14px;
+    }
+
+    .letter-note {
+      background: var(--jasmine-soft);
+      color: var(--jasmine-deep);
+      border-radius: 14px;
+      padding: 12px 16px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      margin-bottom: 18px;
+    }
+
+    .player-box {
+      background: #f7faf6;
+      border: 1px solid var(--jasmine-border);
+      border-radius: 18px;
+      padding: 14px 16px;
+    }
+
+    .player-controls {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 10px;
+    }
+
+    .play-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: none;
+      background: var(--jasmine-accent);
+      color: #fff;
+      font-size: 1rem;
+      cursor: pointer;
+      flex-shrink: 0;
+      display: grid;
+      place-items: center;
+    }
+
+    .play-btn:hover {
+      background: var(--jasmine-deep);
+    }
+
+    .seek-wrap {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--jasmine-accent);
+      cursor: pointer;
+    }
+
+    .time-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .audio-hint {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    .nav-actions {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .poem-box {
+      text-align: center;
+      padding: 20px 12px 26px;
+      margin-bottom: 24px;
+      border-bottom: 1px dashed var(--jasmine-border);
+    }
+
+    .poem {
+      font-family: 'Amiri', serif;
+      font-size: clamp(1.35rem, 3.5vw, 1.8rem);
+      line-height: 2.15;
+      color: var(--jasmine-deep);
+      margin: 0;
+    }
+
+    .wa-box {
+      background: #f8fbf7;
+      border: 1px solid var(--jasmine-border);
+      border-radius: 20px;
+      padding: 22px 18px;
+      margin-bottom: 20px;
+    }
+
+    .wa-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 12px;
+    }
+
+    .footer-note {
+      text-align: center;
+      color: var(--muted);
+      font-size: 0.85rem;
+      margin-top: 18px;
+    }
+
+    @media (max-width: 520px) {
+      .card {
+        padding: 24px 18px;
+      }
+      .nav-actions .btn,
+      .wa-actions .btn {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="jasmine-bg"></div>
+  <div class="petals-layer" id="petalsLayer"></div>
+
+  <main class="app">
+    <section class="screen active" id="lockScreen">
+      <div class="card">
+        <div class="badge">المقدمة</div>
+        <h1>اهلا ياس</h1>
+
+
+        <div class="hint-box">
+          <span class="hint-label">هينت الباسوورد</span>
+          الجملة اللي قولتيها ب كذا لغة يوم ١٩/١٢
+        </div>
+
+        <form id="unlockForm" class="input-group">
+          <input
+            type="password"
+            id="passwordInput"
+            placeholder="اكتبي الباسوورد هنا..."
+            autocomplete="off"
+            required
+          />
+          <button type="submit" class="btn btn-primary">افتحي الزجاجات</button>
+          <div class="error-msg" id="errorMsg"></div>
+        </form>
+      </div>
+    </section>
+
+    <section class="screen" id="bottlesScreen">
+      <div class="card">
+        <div class="top-bar">
+          <div>
+            <div class="badge">✦ زجاجات الرسائل</div>
+            <h2 style="margin:0;">اختاري زجاجة وافتحيها</h2>
+          </div>
+          <div class="progress-pill" id="progressPill">اتفتح 0 من 5</div>
+        </div>
+
+        <div class="bottles-grid" id="bottlesGrid"></div>
+
+        <div class="letter-panel" id="letterPanel">
+          <div class="letter-header">
+            <h3 id="letterTitle" style="margin:0;">الزجاجة الأولى</h3>
+            <span class="song-tag" id="songTitle">♪ كدابة — كريم أسامة</span>
+          </div>
+          <p class="letter-text" id="letterText"></p>
+          <div class="letter-note" id="letterNote" style="display:none;"></div>
+
+          <div class="player-box">
+            <div class="player-controls">
+              <button type="button" class="play-btn" id="playBtn" aria-label="تشغيل أو إيقاف">▶</button>
+              <div class="seek-wrap">
+                <input type="range" id="seekBar" min="0" max="100" value="0" step="0.1" />
+                <div class="time-row">
+                  <span id="currentTime">0:00</span>
+                  <span id="durationTime">0:00</span>
+                </div>
+              </div>
+            </div>
+            <div class="audio-hint" id="audioStatus">
+              المسار المحلي: <code id="audioPathLabel">./kadaba.mp3</code>
+            </div>
+            <audio id="audioPlayer" preload="metadata"></audio>
+          </div>
+        </div>
+
+        <div class="nav-actions">
+          <button type="button" class="btn btn-soft" id="prevBottleBtn">← الزجاجة السابقة</button>
+          <button type="button" class="btn btn-soft" id="nextBottleBtn">الزجاجة التالية →</button>
+          <button type="button" class="btn btn-primary" id="toEndingBtn">الشاشة الختامية</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="screen" id="endingScreen">
+      <div class="card">
+        <div class="badge">✦ كلمة أخيرة</div>
+        <div class="poem-box">
+          <p class="poem">
+            سلامٌ على قلبٍ إذا ضاقَ أزهرا<br />
+            وإنْ باتَ في ليلِ الأسى متعسّرا<br />
+            تُعيدُ له الأيّامُ نبضَ صفائهِ<br />
+            ويبقى جميلَ الروحِ مهما تغيّرا
+          </p>
+        </div>
+
+        <div class="wa-box">
+          <h3 style="margin-bottom:6px;">عايزة تسيبي لي رسالة؟</h3>
+          <p class="subtitle" style="margin-bottom:14px; font-size:0.95rem;">
+            اكتبي اللي في نفسك هنا، ولما تدوسي إرسال هيتفتح واتساب على رقمي والرسالة جاهزة تبعتيها بموافقتك.
+          </p>
+          <textarea id="waMessage" placeholder="اكتبي رسالتك هنا..."></textarea>
+          <div class="wa-actions">
+            <button type="button" class="btn btn-primary" id="sendWaBtn">إرسال على واتساب</button>
+            <button type="button" class="btn btn-soft" id="copyWaBtn">نسخ الرسالة</button>
+          </div>
+          <div class="error-msg" id="waFeedback" style="color: var(--jasmine-deep);"></div>
+        </div>
+
+        <div class="nav-actions">
+          <button type="button" class="btn btn-soft" id="backToBottlesBtn">الرجوع للزجاجات</button>
+          <button type="button" class="btn btn-soft" id="lockAgainBtn">قفل الصفحة</button>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <script>
+    const PASSCODE = "كل سنة و احنا مع بعض";
+    const WHATSAPP_NUMBER = "201090530122";
+
+    const BOTTLES = [
+      {
+        id: 1,
+        label: "الزجاجة الأولى",
+        song: "كدابة — كريم أسامة",
+        audio: "./kadaba.mp3",
+        text: "متاخديش كل حاجة على قلبك بسرعة في بعض الأوقات احسن حاجة تعمليها انك تسيبي الدوشة و الزعل يعدوا من جنبك بسلام",
+        note: ""
+      },
+      {
+        id: 2,
+        label: "الزجاجة الثانية",
+        song: "البدلة والفستان",
+        audio: "./fostan.mp3",
+        text: "الايام المتعبة لا تشرح حقيقتك ولا تقيس قيمتك وجودك نفسه ده شيء جميل اكتر مما تتوقعي",
+        note: ""
+      },
+      {
+        id: 3,
+        label: "الزجاجة الثالثة",
+        song: "باليني — زياد ظاظا",
+        audio: "./ballini.mp3",
+        text: "ساعات اليوم بيكون اتقل من اللازم و الراحة مش رفاهية الرسالة دي عشان تفكرك أن حقك تاخدي وقتك براحتك من غير اي استعجال",
+        note: ""
+      },
+      {
+        id: 4,
+        label: "الزجاجة الرابعة",
+        song: "لسه بحنلها — رامي عصام",
+        audio: "./bahenlha.mp3",
+        text: "كل حاجة خنقاكي ليها وقتها و هتروح مع الوقت المهم انك تفضلي حنينة مع نفسك عشان انتي تستاهلي كل خير",
+        note: "دايما بيبقى في وقت انك تفصلي مهما ضاق اليوم"
+      },
+      {
+        id: 5,
+        label: "الزجاجة الخامسة",
+        song: "إيه يا حلوة — مسلم",
+        audio: "./helwa.mp3",
+        text: "كل الرسائل دي عشان حاجة واحدة بس: انك تبتسمي من قلبك و متشيليش جواكي و تحافظي على الابتسامة دي لآخر اليوم و تفضلي جميلة زي ما انتي",
+        note: "تقدري ترجعي للرسائل دي في اي وقت متضايقة فيه"
+      }
+    ];
+
+    const state = {
+      currentIndex: 0,
+      opened: new Set()
+    };
+
+    const lockScreen = document.getElementById("lockScreen");
+    const bottlesScreen = document.getElementById("bottlesScreen");
+    const endingScreen = document.getElementById("endingScreen");
+    const unlockForm = document.getElementById("unlockForm");
+    const passwordInput = document.getElementById("passwordInput");
+    const errorMsg = document.getElementById("errorMsg");
+
+    const bottlesGrid = document.getElementById("bottlesGrid");
+    const progressPill = document.getElementById("progressPill");
+    const letterTitle = document.getElementById("letterTitle");
+    const songTitle = document.getElementById("songTitle");
+    const letterText = document.getElementById("letterText");
+    const letterNote = document.getElementById("letterNote");
+    const audioPathLabel = document.getElementById("audioPathLabel");
+    const audioStatus = document.getElementById("audioStatus");
+
+    const audioPlayer = document.getElementById("audioPlayer");
+    const playBtn = document.getElementById("playBtn");
+    const seekBar = document.getElementById("seekBar");
+    const currentTimeEl = document.getElementById("currentTime");
+    const durationTimeEl = document.getElementById("durationTime");
+
+    function normalizeArabic(str) {
+      return str
+        .trim()
+        .replace(/\s+/g, " ")
+        .replace(/[إأآا]/g, "ا")
+        .replace(/ى/g, "ي")
+        .replace(/ة/g, "ه");
+    }
+
+    function showScreen(target) {
+      [lockScreen, bottlesScreen, endingScreen].forEach((s) => s.classList.remove("active"));
+      target.classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function renderPetals() {
+      const layer = document.getElementById("petalsLayer");
+      const count = 14;
+      for (let i = 0; i < count; i++) {
+        const el = document.createElement("div");
+        el.className = "petal";
+        el.style.left = `${Math.random() * 100}%`;
+        el.style.animationDuration = `${9 + Math.random() * 9}s`;
+        el.style.animationDelay = `${Math.random() * -12}s`;
+        const size = 18 + Math.random() * 16;
+        el.innerHTML = `
+          <svg width="${size}" height="${size}" viewBox="0 0 32 32" fill="none">
+            <path d="M16 3C19.5 8 20 13 16 16C12 13 12.5 8 16 3Z" fill="#ffffff" stroke="#c8dac4"/>
+            <path d="M29 16C24 19.5 19 20 16 16C19 12 24 12.5 29 16Z" fill="#f7fbf6" stroke="#c8dac4"/>
+            <path d="M16 29C12.5 24 12 19 16 16C20 19 19.5 24 16 29Z" fill="#ffffff" stroke="#c8dac4"/>
+            <path d="M3 16C8 12.5 13 12 16 16C13 20 8 19.5 3 16Z" fill="#f7fbf6" stroke="#c8dac4"/>
+            <circle cx="16" cy="16" r="3.2" fill="#e9d89c"/>
+          </svg>
+        `;
+        layer.appendChild(el);
+      }
+    }
+
+    function bottleSvg() {
+      return `
+        <svg width="34" height="44" viewBox="0 0 36 48" fill="none">
+          <rect x="13" y="2" width="10" height="6" rx="2" fill="#a8bfa3"/>
+          <path d="M12 8H24L29 16V41C29 43.76 26.76 46 24 46H12C9.24 46 7 43.76 7 41V16L12 8Z" fill="#eef5ec" stroke="#6c8b70" stroke-width="1.8"/>
+          <path d="M9 28H27V40C27 42.2 25.2 44 23 44H13C10.8 44 9 42.2 9 40V28Z" fill="#dce9d9"/>
+          <circle cx="18" cy="36" r="3" fill="#5e7d62"/>
+        </svg>
+      `;
+    }
+
+    function renderBottlesGrid() {
+      bottlesGrid.innerHTML = "";
+      BOTTLES.forEach((b, idx) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "bottle-btn";
+        if (state.opened.has(b.id)) btn.classList.add("opened");
+        if (idx === state.currentIndex) btn.classList.add("active");
+        btn.innerHTML = `
+          ${bottleSvg()}
+          <span class="bottle-num">${b.label}</span>
+          <span class="bottle-status">${state.opened.has(b.id) ? "اتفتحت ✓" : "اضغطي للفتح"}</span>
+        `;
+        btn.addEventListener("click", () => selectBottle(idx, true));
+        bottlesGrid.appendChild(btn);
+      });
+      progressPill.textContent = `اتفتح ${state.opened.size} من ${BOTTLES.length}`;
+    }
+
+    function formatTime(sec) {
+      if (!Number.isFinite(sec) || sec < 0) return "0:00";
+      const m = Math.floor(sec / 60);
+      const s = Math.floor(sec % 60);
+      return `${m}:${s < 10 ? "0" : ""}${s}`;
+    }
+
+    function selectBottle(index, autoPlay = false) {
+      state.currentIndex = index;
+      const b = BOTTLES[index];
+      state.opened.add(b.id);
+
+      letterTitle.textContent = b.label;
+      songTitle.textContent = `♪ ${b.song}`;
+      letterText.textContent = b.text;
+
+      if (b.note) {
+        letterNote.textContent = b.note;
+        letterNote.style.display = "block";
+      } else {
+        letterNote.style.display = "none";
+      }
+
+      audioPlayer.pause();
+      audioPlayer.src = b.audio;
+      audioPlayer.load();
+      seekBar.value = 0;
+      currentTimeEl.textContent = "0:00";
+      durationTimeEl.textContent = "0:00";
+      playBtn.textContent = "▶";
+      audioStatus.innerHTML = `المسار المحلي: <code>${b.audio}</code>`;
+
+      renderBottlesGrid();
+
+      if (autoPlay) {
+        audioPlayer.play().then(() => {
+          playBtn.textContent = "❚❚";
+        }).catch(() => {
+          playBtn.textContent = "▶";
+        });
+      }
+    }
+
+    unlockForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const val = passwordInput.value;
+      if (normalizeArabic(val) === normalizeArabic(PASSCODE)) {
+        errorMsg.textContent = "";
+        showScreen(bottlesScreen);
+        selectBottle(state.currentIndex, false);
+      } else {
+        errorMsg.textContent = "الباسوورد مش مظبوط — راجعي الهينت وجربي تاني.";
+      }
+    });
+
+    playBtn.addEventListener("click", () => {
+      if (audioPlayer.paused) {
+        audioPlayer.play().then(() => {
+          playBtn.textContent = "❚❚";
+        }).catch(() => {
+          audioStatus.innerHTML = `ملف الصوت مش موجود بعد في <code>${BOTTLES[state.currentIndex].audio}</code> — ارفعه على GitHub جوه مجلد audio.`;
+        });
+      } else {
+        audioPlayer.pause();
+        playBtn.textContent = "▶";
+      }
+    });
+
+    audioPlayer.addEventListener("loadedmetadata", () => {
+      durationTimeEl.textContent = formatTime(audioPlayer.duration);
+    });
+
+    audioPlayer.addEventListener("timeupdate", () => {
+      if (audioPlayer.duration) {
+        seekBar.value = (audioPlayer.currentTime / audioPlayer.duration) * 100;
+        currentTimeEl.textContent = formatTime(audioPlayer.currentTime);
+      }
+    });
+
+    audioPlayer.addEventListener("ended", () => {
+      playBtn.textContent = "▶";
+      seekBar.value = 0;
+    });
+
+    audioPlayer.addEventListener("error", () => {
+      playBtn.textContent = "▶";
+      audioStatus.innerHTML = `تنبيه: لم يتم العثور على <code>${BOTTLES[state.currentIndex].audio}</code> بعد.`;
+    });
+
+    seekBar.addEventListener("input", () => {
+      if (audioPlayer.duration) {
+        audioPlayer.currentTime = (seekBar.value / 100) * audioPlayer.duration;
+      }
+    });
+
+    document.getElementById("prevBottleBtn").addEventListener("click", () => {
+      const next = (state.currentIndex - 1 + BOTTLES.length) % BOTTLES.length;
+      selectBottle(next, true);
+    });
+
+    document.getElementById("nextBottleBtn").addEventListener("click", () => {
+      const next = (state.currentIndex + 1) % BOTTLES.length;
+      selectBottle(next, true);
+    });
+
+    document.getElementById("toEndingBtn").addEventListener("click", () => {
+      audioPlayer.pause();
+      playBtn.textContent = "▶";
+      showScreen(endingScreen);
+    });
+
+    document.getElementById("backToBottlesBtn").addEventListener("click", () => {
+      showScreen(bottlesScreen);
+      selectBottle(state.currentIndex, false);
+    });
+
+    document.getElementById("lockAgainBtn").addEventListener("click", () => {
+      audioPlayer.pause();
+      passwordInput.value = "";
+      showScreen(lockScreen);
+    });
+
+    const waMessage = document.getElementById("waMessage");
+    const waFeedback = document.getElementById("waFeedback");
+
+    document.getElementById("sendWaBtn").addEventListener("click", () => {
+      const text = waMessage.value.trim();
+      if (!text) {
+        waFeedback.textContent = "اكتبي رسالتك الأول قبل الإرسال.";
+        return;
+      }
+      const url = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(text)}`;
+      waFeedback.textContent = "جاري فتح واتساب والرسالة جاهزة للإرسال...";
+      window.open(url, "_blank", "noopener,noreferrer");
+    });
+
+    document.getElementById("copyWaBtn").addEventListener("click", async () => {
+      const text = waMessage.value.trim();
+      if (!text) {
+        waFeedback.textContent = "اكتبي رسالتك الأول عشان تتنسخ.";
+        return;
+      }
+      try {
+        await navigator.clipboard.writeText(text);
+        waFeedback.textContent = "تم نسخ الرسالة.";
+      } catch {
+        waFeedback.textContent = "مش متاح النسخ التلقائي هنا، تقدري تنسخيها بإيدك.";
+      }
+    });
+
+    renderPetals();
+    renderBottlesGrid();
+  </script>
+</body>
+</html>
